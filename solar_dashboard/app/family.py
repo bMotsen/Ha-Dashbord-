@@ -201,6 +201,28 @@ class FamilyPlanner:
         add("far", 0, "Arbejde", "07:30", "16:00"); add("far", 2, "Fodbold", "19:00", "20:30", "Banen"); add("far", 4, "Tandlæge", "09:00", "09:45")
         add("far", 6, "Madlavning", "17:00", "19:00")
         add("familie", 5, "Middag hos mormor og morfar", "17:30", "21:00", "Aalborg"); add("familie", 6, "Familiehygge", "14:00", "17:00")
+        first = date.today().replace(day=1)
+        nxt = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+        for i in range((nxt - first).days):
+            day = first + timedelta(days=i)
+            wd = day.weekday()
+            if str(day) >= str(mon) and str(day) < str(mon + timedelta(days=7)):
+                continue  # ugen ovenfor er allerede fyldt
+            def put(owner, title, st=None, en=None, loc="", day=day):
+                self._demo.append({"uid": uuid.uuid4().hex, "recurrence_id": None, "title": title, "owner": owner,
+                                   "start": (f"{day}T{st}:00" if st else str(day)), "end": (f"{day}T{en}:00" if st else str(day + timedelta(days=1))),
+                                   "all_day": not st, "location": loc, "description": ""})
+            if wd < 5:
+                put("mor", "Arbejde", "08:00", "16:00"); put("far", "Arbejde", "07:30", "16:00")
+                if wd in (0, 1, 4): put("tristan", "Vuggestue", "08:00", "15:00")
+                if wd < 4: put("karla", "Skole", "08:00", "14:00")
+            if wd == 1 and i % 2 == 0: put("mor", "Yoga", "18:00", "19:00")
+            if wd == 2: put("far", "Fodbold", "19:00", "20:30")
+            if wd == 3 and i % 3 == 0: put("karla", "Svømning", "16:30", "17:30")
+            if wd == 3 and i % 2: put("mor", "Spinning", "17:00", "18:00")
+            if i % 9 == 4: put("far", "Fitness", "17:00", "18:00")
+            if wd == 5 and i % 2 == 0: put("familie", "Biograf", "19:00", "21:30")
+            if i % 13 == 6: put("tristan", "Læge", "10:00", "10:30")
         self._demo_ready = True
 
     # ---- hent / opret / slet

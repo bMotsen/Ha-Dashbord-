@@ -1027,7 +1027,6 @@ body[data-page="4"] .tiles > :not([data-page="4"]) { display: none !important; }
   .fam-head { flex-direction: column; align-items: stretch; }
   .fam-nav { justify-content: space-between; } .fam-tools { justify-content: space-between; }
   .wk-one { grid-template-columns: 1fr; min-width: 0; height: auto; } .wk-col { flex-direction: row; gap: .8rem; } .wk-colhead { flex-direction: column; width: 4.6rem; border: 0; border-right: 2px solid var(--c); padding: 0 .6rem 0 0; margin: 0; }
-  .mo { min-width: 0; } .mo-g { grid-template-rows: repeat(6, minmax(4.2rem, 1fr)); } .mo-cell .fev { display: none; }
   .set-row { grid-template-columns: 1fr; }
 }
 
@@ -1058,3 +1057,37 @@ body[data-page="4"] .tiles > :not([data-page="4"]) { display: none !important; }
   .tab { flex: 1; justify-content: center; padding: .6rem .2rem .5rem; font-size: .82rem; gap: .3rem; }
 }
 @media (max-height: 520px) and (min-width: 600px) { .tabs { align-self: end; justify-content: flex-end; flex: 1; } .tab { flex: none; padding: .55rem 1rem .5rem; } }
+
+/* ===================== VÆGKALENDER (måned) ===================== */
+.wc { display: flex; flex-direction: column; gap: .5rem; min-width: 44rem; }
+.wc-band { display: flex; align-items: center; justify-content: center; gap: .9rem; padding: .35rem 1rem; border-radius: 1.1rem;
+  background: linear-gradient(135deg, rgba(143,184,174,.28), rgba(143,184,174,.08)); border: 1px solid rgba(255,255,255,.14); }
+.wc-band b { font: 700 1.7rem/1 "Outfit", sans-serif; letter-spacing: .01em; }
+.wc-year { color: var(--text-2); font: 600 1.1rem "Outfit", sans-serif; }
+.wc-deco { display: flex; gap: .55rem; margin-right: auto; color: #8FB8AE; } .wc-deco.r { margin: 0 0 0 auto; }
+.wc-deco svg { width: 1.5rem; height: 1.5rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); } .wc-deco svg:nth-child(2) { color: #fbbf24; } .wc-deco svg:nth-child(3) { color: #f472b6; }
+.wc-table { border-radius: 1rem; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.035); }
+.wc-row { display: grid; align-items: stretch; min-height: 2.6rem; border-top: 1px solid rgba(255,255,255,.07); }
+.wc-row > * { min-width: 0; border-left: 1px solid rgba(255,255,255,.07); }
+.wc-row > :first-child { border-left: 0; }
+.wc-hd { min-height: 0; border-top: 0; background: rgba(0,0,0,.25); font-weight: 700; font-size: .78rem; }
+.wc-hd > div { padding: .45rem .4rem; text-align: center; color: var(--text-2); }
+.wc-hd .wc-p { color: #0A1412; background: var(--c); letter-spacing: .02em; font-size: .85rem; }
+.wc-row.we { background: rgba(143,184,174,.1); }
+.wc-row.mon { border-top: 2px solid rgba(143,184,174,.55); }
+.wc-row.today { background: rgba(143,184,174,.28); box-shadow: inset 3px 0 0 #8FB8AE, inset -3px 0 0 #8FB8AE; }
+.wc-wk { display: grid; place-items: center; font-weight: 700; font-size: .78rem; color: var(--text-2); }
+.wc-dt, .wc-nt, .wc-c { font: inherit; color: #fff; background: none; border: 0; text-align: left; cursor: pointer; }
+.wc-dt { display: flex; align-items: baseline; justify-content: center; gap: .35rem; padding: 0 .3rem; }
+.wc-dt small { font-size: .72rem; color: var(--text-2); text-transform: uppercase; width: 1.4rem; text-align: right; } .wc-dt b { font: 700 1.1rem "Outfit", sans-serif; min-width: 1.4rem; text-align: left; }
+.wc-dt { align-items: center; }
+.wc-nt { display: flex; flex-direction: column; justify-content: center; padding: .15rem .45rem; font-size: .68rem; line-height: 1.2; color: var(--text-2); }
+.wc-row.red .wc-dt, .wc-row.red .wc-dt small, .wc-nt .red { color: #ff8a8a; }
+.wc-c { display: flex; flex-direction: column; justify-content: center; gap: .1rem; padding: .2rem .4rem; border-left: 1px solid rgba(255,255,255,.07); }
+.wc-c:hover, .wc-dt:hover, .wc-nt:hover { background: rgba(255,255,255,.07); }
+.wc-ev { display: flex; align-items: center; gap: .3rem; font-size: .72rem; min-width: 0; white-space: nowrap; }
+.wc-ev i { flex: none; width: 1.25rem; height: 1.25rem; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0A1412; }
+.wc-ev i svg { width: .8rem; height: .8rem; }
+.wc-ev b { font-weight: 700; opacity: .8; flex: none; } .wc-ev em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+.wc-more { font-size: .62rem; color: var(--text-2); padding-left: 1.6rem; }
+@media (max-width: 760px), (max-height: 520px) { .wc { min-width: 46rem; } .wc-band { position: sticky; left: 0; width: calc(100vw - 3.6rem); box-sizing: border-box; } .wc-deco { display: none; } }

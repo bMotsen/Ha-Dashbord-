@@ -42,7 +42,7 @@ Se fanen **Log**. Tryk på *Live/Demo*-feltet nederst på dashboardet for at se,
 
 ## Familie-planlæggeren (fanen "Familie")
 
-Fanen viser uge og måned for Karla, Tristan, Mor, Far og en fælles kalender. Kalenderne hentes og skrives via Home Assistant, så alt synkroniserer med Google Kalender.
+Fanen viser uge og en måned i vægkalender-stil (kolonner pr. person, helligdage og ugenumre) for Karla, Tristan, Mor, Far og en fælles kalender. Kalenderne hentes og skrives via Home Assistant, så alt synkroniserer med Google Kalender.
 
 1. I Home Assistant: **Indstillinger → Enheder & tjenester → Tilføj integration → Google Kalender**. Følg guiden (den beder om et Google-login og en OAuth-klient fra Google Cloud).
 2. Opret en Google-kalender pr. person (fx "Karla", "Tristan", "Mor", "Far") og en fælles, og del dem med de rette personer i Google Kalender.

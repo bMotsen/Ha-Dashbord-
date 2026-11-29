@@ -14,14 +14,14 @@ const weekNo = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(
 export function initFamily({ toast }) {
   const $ = (id) => document.getElementById(id);
   const root = $("famRoot");
-  const st = { mode: "week", who: "all", anchor: new Date(), data: null, loading: false, err: "" };
+  const st = { mode: "month", who: "all", anchor: new Date(), data: null, loading: false, err: "" };
   let timer = null;
 
   // ------------------------------------------------------------ data
   const range = () => {
     if (st.mode === "week") { const m = monday(st.anchor); return [m, addDays(m, 7)]; }
     const first = new Date(st.anchor.getFullYear(), st.anchor.getMonth(), 1);
-    const m = monday(first); return [m, addDays(m, 42)];
+    return [first, new Date(first.getFullYear(), first.getMonth() + 1, 1)];
   };
   async function load(quiet = false) {
     const [a, b] = range();
@@ -104,17 +104,53 @@ export function initFamily({ toast }) {
     }
     return h + "</div>";
   }
+  // ---- helligdage / mærkedage (som på vægkalenderen)
+  const easter = (y) => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
+  const specials = (y) => {
+    const E = easter(y), o = {}, put = (d, t, red = false) => { const k = key(d); (o[k] = o[k] || []).push({ t, red }); };
+    const fixed = [[1, 1, "Nytårsdag", 1], [2, 14, "Valentinsdag"], [3, 8, "Kvindernes dag"], [4, 9, "Danmarks besættelse"], [5, 1, "Arbejdernes dag"], [5, 4, "Danmarks befrielse"], [6, 5, "Grundlovsdag"], [6, 24, "Sankt Hans"], [10, 31, "Halloween"], [12, 24, "Juleaften"], [12, 25, "Juledag", 1], [12, 26, "2. juledag", 1], [12, 31, "Nytårsaften"], [4, 16, "Dronning Margrethe"], [5, 26, "Kong Frederik"], [10, 5, "Kronprinsesse Mary"]];
+    for (const [m, d, t, r] of fixed) put(new Date(y, m - 1, d), t, !!r);
+    put(addDays(E, -49), "Fastelavn"); put(addDays(E, -7), "Palmesøndag"); put(addDays(E, -3), "Skærtorsdag", true); put(addDays(E, -2), "Langfredag", true);
+    put(E, "Påskedag", true); put(addDays(E, 1), "2. påskedag", true); put(addDays(E, 26), "Store bededag", true); put(addDays(E, 39), "Kr. himmelfart", true);
+    put(addDays(E, 49), "Pinsedag", true); put(addDays(E, 50), "2. pinsedag", true);
+    const mother = new Date(y, 4, 1); mother.setDate(1 + ((7 - mother.getDay()) % 7) + 7); put(mother, "Mors dag");
+    const a4 = new Date(y, 11, 24); a4.setDate(a4.getDate() - (a4.getDay() || 7)); put(addDays(a4, -21), "1. søndag i advent");
+    return o;
+  };
+  const ICON_RULES = [
+    [/gym|fitness|træning|styrke/i, "dumbbell"], [/biograf|film|teater/i, "clapperboard"], [/spinning|cykel|cykl/i, "bike"], [/svøm|bad|pool/i, "waves"],
+    [/skole|sfo|klasse|lektie|forældre/i, "school"], [/vuggestue|børnehave|dagpleje|baby/i, "baby"], [/læge|tandlæge|sundhed|hospital|frisør/i, "stethoscope"],
+    [/fødselsdag|fest|jubi|bryllup/i, "cake"], [/arbejde|møde|job|kontor|kursus/i, "briefcase"], [/yoga|pilates|meditation/i, "flower-2"],
+    [/mad|middag|frokost|brunch|restaurant|kage|bag/i, "utensils"], [/musik|kor|koncert|guitar|klaver/i, "music"], [/fodbold|håndbold|volley|bold/i, "volleyball"],
+    [/turnering|kamp|stævne|pokal/i, "trophy"], [/rejse|ferie|fly|lufthavn/i, "plane"], [/hund|dyrlæge|kat/i, "paw-print"], [/bil|værksted|syn/i, "car-front"],
+    [/ridning|ride|hest/i, "paw-print"], [/hygge|familie|besøg|mormor|farmor/i, "heart"], [/shopping|indkøb|køb/i, "shopping-cart"], [/gave|jul/i, "gift"],
+    [/tur|vandre|skov|camp/i, "tent"], [/bog|bibliotek|læs/i, "book-open"], [/male|kreativ|tegn/i, "palette"],
+  ];
+  const evIcon = (t) => { for (const [re, ic] of ICON_RULES) if (re.test(t)) return ic; return "calendar-days"; };
+  const SEASON = [["snowflake", "tree-pine", "snowflake"], ["heart", "snowflake", "sun"], ["sprout", "wind", "egg"], ["egg", "sprout", "sun"], ["sun", "flower-2", "leaf"], ["sun", "ice-cream-cone", "waves"], ["ice-cream-cone", "sun", "umbrella"], ["sun", "apple", "leaf"], ["apple", "leaf", "school"], ["leaf", "wind", "party-popper"], ["tree-pine", "leaf", "wind"], ["tree-pine", "gift", "snowflake"]];
+
   function month() {
-    const [a] = range(), today = key(new Date()), pm = pmap();
-    let h = `<div class="mo"><div class="mo-h">${["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"].map((d) => `<div>${d}</div>`).join("")}</div><div class="mo-g">`;
-    for (let i = 0; i < 42; i++) {
-      const d = addDays(a, i), k = key(d), ev = onDay(k, st.who), other = d.getMonth() !== st.anchor.getMonth();
-      let body;
-      if (st.who === "all") {
-        const by = {}; ev.forEach((e) => (by[e.owner] = (by[e.owner] || 0) + 1));
-        body = `<div class="dots">${Object.entries(by).map(([o, n]) => `<span style="--c:${pm[o]?.color}" title="${esc(pm[o]?.name)}">${n > 1 ? n : ""}</span>`).join("")}</div>`;
-      } else body = ev.slice(0, 3).map((e) => chip(e, pm)).join("") + (ev.length > 3 ? `<em>+${ev.length - 3}</em>` : "");
-      h += `<button class="mo-cell ${other ? "other" : ""} ${k === today ? "today" : ""}" data-day="${k}" data-w="${st.who}"><b>${d.getDate()}</b>${body}</button>`;
+    const y = st.anchor.getFullYear(), mo = st.anchor.getMonth(), today = key(new Date()), pm = pmap();
+    const n = new Date(y, mo + 1, 0).getDate(), sp = specials(y);
+    const order = ["mor", "far", "tristan", "karla", "familie"];
+    let cols = order.map((id) => pm[id]).filter(Boolean).filter((p) => p.id !== "familie" || p.calendar || st.data?.demo);
+    if (st.who !== "all") cols = cols.filter((p) => p.id === st.who);
+    const grid = `grid-template-columns:3.2rem 4.6rem minmax(5.5rem,.7fr) repeat(${cols.length},minmax(7.5rem,1fr))`;
+    const ic = SEASON[mo];
+    let h = `<div class="wc"><div class="wc-band"><span class="wc-deco">${ic.map((i) => icon(i)).join("")}</span><b>${MON[mo][0].toUpperCase() + MON[mo].slice(1)}</b><span class="wc-year">${y}</span><span class="wc-deco r">${[...ic].reverse().map((i) => icon(i)).join("")}</span></div>`;
+    h += `<div class="wc-table"><div class="wc-row wc-hd" style="${grid}"><div class="wc-wk">Uge</div><div class="wc-dt">Dato</div><div class="wc-nt">Mærkedage</div>${cols.map((p) => `<div class="wc-p" style="--c:${p.color}">${esc(p.name)}</div>`).join("")}</div>`;
+    for (let i = 1; i <= n; i++) {
+      const d = new Date(y, mo, i), k = key(d), wd = d.getDay(), sps = sp[k] || [];
+      const red = wd === 0 || sps.some((x) => x.red);
+      h += `<div class="wc-row ${wd === 0 || wd === 6 ? "we" : ""} ${red ? "red" : ""} ${k === today ? "today" : ""} ${wd === 1 ? "mon" : ""}" style="${grid}">
+        <div class="wc-wk">${wd === 1 || i === 1 ? weekNo(d) : ""}</div>
+        <button class="wc-dt" data-day="${k}" data-w="all"><small>${DAY[wd].slice(0, 2)}</small><b>${i}</b></button>
+        <button class="wc-nt" data-day="${k}" data-w="all">${sps.map((x) => `<span class="${x.red ? "red" : ""}">${esc(x.t)}</span>`).join("")}</button>`;
+      for (const p of cols) {
+        const ev = onDay(k, p.id);
+        h += `<button class="wc-c" data-day="${k}" data-w="${p.id}" style="--c:${p.color}">${ev.slice(0, 2).map((e) => `<span class="wc-ev" title="${esc(e.title)}"><i>${icon(evIcon(e.title))}</i>${e.all_day ? "" : `<b>${tm(e.start)}</b>`}<em>${esc(e.title)}</em></span>`).join("")}${ev.length > 2 ? `<span class="wc-more">+${ev.length - 2}</span>` : ""}</button>`;
+      }
+      h += "</div>";
     }
     return h + "</div></div>";
   }
