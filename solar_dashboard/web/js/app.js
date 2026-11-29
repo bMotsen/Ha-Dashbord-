@@ -117,6 +117,45 @@ function derived() {
 // På mobil flyttes vejr-fliden ind blandt de andre fliser, så den får samme bredde
 // Vejr-fliden er en almindelig flise i gitteret (toppen er forbeholdt uret og senere knapper)
 document.querySelector(".tiles").prepend($("wxTile"));
+$("wxTile").dataset.page = "1";
+
+// ---------- faner (tryk eller stryg til siden)
+const PAGES = 3;
+let page = 1;
+function setPage(n, dir = 0) {
+  n = Math.max(1, Math.min(PAGES, n));
+  if (n === page && document.body.dataset.page) return;
+  const prev = page; page = n;
+  document.body.dataset.page = String(n);
+  try { localStorage.setItem("page", String(n)); } catch { /* ignorer */ }
+  document.querySelectorAll("#tabs .tab").forEach((t) => t.classList.toggle("on", +t.dataset.p === n));
+  const tiles = document.querySelector(".tiles");
+  tiles.classList.remove("in-left", "in-right");
+  void tiles.offsetWidth;
+  tiles.classList.add((dir || (n > prev ? 1 : -1)) > 0 ? "in-right" : "in-left");
+  flowSize = ""; $("devGrid")._html = null;
+  // kameraer kører kun, når Hjem-fanen vises
+  document.querySelectorAll("#camGrid img").forEach((img) => (n === 3 ? camStart(img) : camStop(img)));
+  if (S) render();
+}
+document.querySelectorAll("#tabs .tab").forEach((t) => {
+  t.querySelector(".tab-ic").innerHTML = icon(t.querySelector(".tab-ic").dataset.ic);
+  t.addEventListener("click", () => setPage(+t.dataset.p));
+});
+{
+  let x0 = 0, y0 = 0, t0 = 0, ok = false;
+  const skip = (el) => el.closest && el.closest(".modal, .yr-scroll, input, select, textarea, .car-bar, .dev-grid, .diag-card");
+  document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = !skip(e.target); }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!ok) return;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - t0 < 700) setPage(page + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, select, textarea")) return;
+    if (e.key === "ArrowRight") setPage(page + 1, 1); else if (e.key === "ArrowLeft") setPage(page - 1, -1);
+  });
+}
 
 // ---------- vejr-flise
 function renderWxTile() {
@@ -883,4 +922,10 @@ window.addEventListener("resize", () => { flowSize = ""; $("devGrid")._html = nu
 
 tickClock();
 setInterval(tickClock, 1000);
+{
+  let start = Number(params.get("page")) || 0;
+  if (!start) { try { start = Number(localStorage.getItem("page")) || 1; } catch { start = 1; } }
+  document.body.dataset.page = "";
+  setPage(start, 1);
+}
 poll();

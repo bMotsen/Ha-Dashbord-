@@ -157,6 +157,7 @@ export class WeatherFX {
     const out = [];
     for (const el of els) {
       const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;   // skjult flise (anden fane)
       const key = `${el.id || el.className}`;
       const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 20;
       const prev = old.get(key);

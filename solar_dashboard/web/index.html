@@ -23,7 +23,12 @@
 
   <div class="app" id="app">
     <header class="top">
-      <div class="top-side left"><button class="wx-tile" id="wxTile" aria-label="Vejret"></button></div>
+      <nav class="tabs" id="tabs" aria-label="Faner">
+        <button class="tab" data-p="1"><span class="tab-ic" data-ic="zap"></span><span>Energi</span></button>
+        <button class="tab" data-p="2"><span class="tab-ic" data-ic="car-front"></span><span>Bil</span></button>
+        <button class="tab" data-p="3"><span class="tab-ic" data-ic="house"></span><span>Hjem</span></button>
+      </nav>
+      <button class="wx-tile" id="wxTile" aria-label="Vejret" hidden></button>
       <div class="clock" id="clock" aria-live="off">
         <div class="clock-date" id="clockDate">&nbsp;</div>
         <div class="clock-time" id="clockTime">--:--</div>
@@ -32,7 +37,7 @@
     </header>
 
     <main class="tiles">
-      <section class="tile t-flow" id="tFlow">
+      <section data-page="1" class="tile t-flow" id="tFlow">
         <div class="tile-head">
           <h2>Energi nu</h2>
           <span class="tag" id="flowTag"></span>
@@ -44,7 +49,7 @@
         <div class="flow-msg" id="flowMsg" hidden></div>
       </section>
 
-      <section class="tile t-cam" id="tCam">
+      <section data-page="3" class="tile t-cam" id="tCam">
         <div class="tile-head">
           <h2>Kameraer</h2>
           <span class="tag" id="camTag"></span>
@@ -52,7 +57,7 @@
         <div class="cam-grid" id="camGrid"></div>
       </section>
 
-      <section class="tile t-price" id="tPrice">
+      <section data-page="1" class="tile t-price" id="tPrice">
         <div class="tile-head">
           <h2>Elpris <small id="priceArea"></small></h2>
           <span class="tag" id="priceTag"></span>
@@ -60,7 +65,7 @@
         <div id="priceBody"></div>
       </section>
 
-      <section class="tile t-today" id="tToday">
+      <section data-page="2" class="tile t-today" id="tToday">
         <div class="tile-head">
           <h2>I dag</h2>
           <span class="tag" id="todayTag"></span>
@@ -68,7 +73,7 @@
         <div id="todayBody"></div>
       </section>
 
-      <section class="tile t-car" id="tCar">
+      <section data-page="2" class="tile t-car" id="tCar">
         <div class="tile-head">
           <h2 id="carTitle">ID.3</h2>
           <div class="head-right">
@@ -79,7 +84,7 @@
         <div id="carBody"></div>
       </section>
 
-      <section class="tile t-dev" id="tDev">
+      <section data-page="3" class="tile t-dev" id="tDev">
         <div class="tile-head">
           <h2>Enheder</h2>
           <span class="tag" id="devTag"></span>
