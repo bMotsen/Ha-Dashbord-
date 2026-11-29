@@ -96,6 +96,14 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Solar Dashboard", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
 
 
+@app.middleware("http")
+async def _no_stale_cache(request, call_next):
+    resp = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-cache, must-revalidate"   # browseren spørger altid, om filen er ændret
+    return resp
+
+
 @app.get("/api/state")
 def api_state() -> JSONResponse:
     snap = store.snapshot()

@@ -1030,3 +1030,31 @@ body[data-page="4"] .tiles > :not([data-page="4"]) { display: none !important; }
   .mo { min-width: 0; } .mo-g { grid-template-rows: repeat(6, minmax(4.2rem, 1fr)); } .mo-cell .fev { display: none; }
   .set-row { grid-template-columns: 1fr; }
 }
+
+/* ===================== KARTOTEK-FANER ===================== */
+.tabs { align-self: end; gap: 3px; margin-bottom: calc(var(--gap) * -1); padding-left: .4rem; position: relative; z-index: 4; align-items: flex-end; }
+.tab {
+  position: relative; padding: .6rem 1.15rem .5rem; border-radius: 1.15rem 1.15rem 0 0; gap: .45rem;
+  background: linear-gradient(180deg, rgba(10, 20, 18, .62), rgba(10, 20, 18, .42));
+  border: 1px solid var(--glass-border); border-bottom: 0; color: var(--text-2);
+  box-shadow: inset 0 1px 0 rgba(220, 235, 230, .12);
+  transform: translateY(4px); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  transition: transform .2s, background .25s, color .25s;
+}
+.tab:active { transform: translateY(5px); }
+.tab.on {
+  color: #fff; transform: translateY(0); padding-bottom: .75rem; z-index: 2;
+  background: linear-gradient(180deg, rgba(220, 235, 230, .34), rgba(143, 184, 174, .16));
+  border-color: rgba(220, 235, 230, .4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 -6px 16px -6px rgba(0, 0, 0, .45);
+}
+.tab.on::after { /* smelter sammen med fliden nedenunder */
+  content: ""; position: absolute; left: 1px; right: 1px; bottom: -2px; height: 4px;
+  background: rgba(143, 184, 174, .2);
+}
+.tab .ic { font-size: 1.05rem; }
+@media (max-width: 760px), (max-height: 520px) {
+  .tabs { align-self: stretch; padding: 0; gap: 3px; margin: .35rem 0 calc(var(--gap) * -1); justify-content: stretch; }
+  .tab { flex: 1; justify-content: center; padding: .6rem .2rem .5rem; font-size: .82rem; gap: .3rem; }
+}
+@media (max-height: 520px) and (min-width: 600px) { .tabs { align-self: end; justify-content: flex-end; flex: 1; } .tab { flex: none; padding: .55rem 1rem .5rem; } }
