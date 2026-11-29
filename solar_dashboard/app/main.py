@@ -298,6 +298,80 @@ def api_diag_charger() -> dict:
     return tuya.charger_debug()
 
 
+# ------------------------------------------------------------------ familieplanlægger
+family = None
+
+
+def _family():
+    global family
+    if family is None:
+        from .family import FamilyPlanner
+
+        family = FamilyPlanner(tz)
+    return family
+
+
+@app.get("/api/family/state")
+def api_family_state(start: str, end: str) -> dict:
+    from datetime import date
+
+    try:
+        s, e = date.fromisoformat(start), date.fromisoformat(end)
+    except ValueError as err:
+        raise HTTPException(400, "Ugyldig dato") from err
+    if (e - s).days > 60 or e <= s:
+        raise HTTPException(400, "Ugyldigt tidsrum")
+    return _family().state(s, e)
+
+
+@app.get("/api/family/setup")
+def api_family_setup() -> dict:
+    return _family().setup_info()
+
+
+@app.post("/api/family/setup")
+def api_family_setup_save(body: dict = Body(...)) -> dict:
+    _family().save_setup(body.get("calendars") or {})
+    return {"ok": True}
+
+
+@app.post("/api/family/event")
+def api_family_event(body: dict = Body(...)) -> dict:
+    who = [str(w) for w in body.get("who") or []]
+    if not who:
+        raise HTTPException(400, "Vælg mindst en person")
+    ev = {k: body.get(k) for k in ("title", "date", "end_date", "start", "end", "all_day", "location", "description")}
+    ev["title"] = (ev["title"] or "").strip()
+    ev["all_day"] = bool(ev["all_day"])
+    if not ev["date"]:
+        raise HTTPException(400, "Vælg en dato")
+    if not ev["all_day"]:
+        ev["start"] = ev["start"] or "09:00"
+        ev["end"] = ev["end"] or "10:00"
+        if (ev.get("end_date") or ev["date"]) == ev["date"] and ev["end"] <= ev["start"]:
+            h = int(ev["start"][:2]) + 1
+            ev["end"] = f"{min(h, 23):02d}:{ev['start'][3:5]}" if h < 24 else "23:59"
+    try:
+        return {"ok": True, "oprettet_i": _family().create(who, ev)}
+    except ValueError as err:
+        raise HTTPException(400, str(err)) from err
+    except Exception as err:  # noqa: BLE001
+        LOG.warning("Kunne ikke oprette begivenhed: %s", err)
+        raise HTTPException(502, str(err)) from err
+
+
+@app.post("/api/family/event/delete")
+def api_family_event_delete(body: dict = Body(...)) -> dict:
+    try:
+        _family().delete(str(body.get("owner") or ""), str(body.get("uid") or ""), body.get("recurrence_id"))
+        return {"ok": True}
+    except ValueError as err:
+        raise HTTPException(400, str(err)) from err
+    except Exception as err:  # noqa: BLE001
+        LOG.warning("Kunne ikke slette begivenhed: %s", err)
+        raise HTTPException(502, str(err)) from err
+
+
 @app.get("/api/health")
 def api_health() -> dict:
     return {"ok": True, "threads": {t.name: t.is_alive() for t in threads}}

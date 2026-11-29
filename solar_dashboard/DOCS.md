@@ -39,3 +39,14 @@ Genstart app'en efter ændringer.
 ## Fejlfinding
 
 Se fanen **Log**. Tryk på *Live/Demo*-feltet nederst på dashboardet for at se, hvilke dele der stadig er demo.
+
+## Familie-planlæggeren (fanen "Familie")
+
+Fanen viser uge og måned for Karla, Tristan, Mor, Far og en fælles kalender. Kalenderne hentes og skrives via Home Assistant, så alt synkroniserer med Google Kalender.
+
+1. I Home Assistant: **Indstillinger → Enheder & tjenester → Tilføj integration → Google Kalender**. Følg guiden (den beder om et Google-login og en OAuth-klient fra Google Cloud).
+2. Opret en Google-kalender pr. person (fx "Karla", "Tristan", "Mor", "Far") og en fælles, og del dem med de rette personer i Google Kalender.
+3. I dashboardet: **Familie → tandhjulet** og vælg, hvilken kalender hver person bruger. Gem.
+4. Tryk **+** for at tilføje en begivenhed. Tryk på en dag for detaljer og for at slette.
+
+Home Assistant henter ændringer fra Google ca. hvert 15. minut, så noget oprettet på telefonen kan tage et kvarter om at dukke op her. Det du opretter i dashboardet, ligger straks i Google Kalender.

@@ -27,6 +27,7 @@
         <button class="tab" data-p="1"><span class="tab-ic" data-ic="zap"></span><span>Energi</span></button>
         <button class="tab" data-p="2"><span class="tab-ic" data-ic="car-front"></span><span>Bil</span></button>
         <button class="tab" data-p="3"><span class="tab-ic" data-ic="house"></span><span>Hjem</span></button>
+        <button class="tab" data-p="4"><span class="tab-ic" data-ic="calendar-days"></span><span>Familie</span></button>
       </nav>
       <button class="wx-tile" id="wxTile" aria-label="Vejret" hidden></button>
       <div class="clock" id="clock" aria-live="off">
@@ -84,6 +85,8 @@
         <div id="carBody"></div>
       </section>
 
+      <section data-page="4" class="tile t-fam" id="tFam"><div id="famRoot"></div></section>
+
       <section data-page="3" class="tile t-dev" id="tDev">
         <div class="tile-head">
           <h2>Enheder</h2>
@@ -108,6 +111,27 @@
       <button class="btn primary" id="dfGo">Find og gem</button>
       <div id="dfMsg"></div>
     </div><div class="modal-actions"><button class="btn ghost" id="diagCopy">Kopiér</button><button class="btn primary" id="diagClose">Luk</button></div></div></div>
+
+  <div class="modal" id="famDay" hidden><div class="modal-card fam-card">
+    <div class="fam-card-head"><h3 id="dayTitle"></h3><button class="fbtn" id="dayClose" aria-label="Luk">✕</button></div>
+    <div id="dayBody" class="dy-body"></div>
+    <button class="btn primary" id="dayAdd">+ Tilføj begivenhed</button></div></div>
+
+  <div class="modal" id="famAdd" hidden><div class="modal-card fam-card">
+    <h3>Ny begivenhed</h3>
+    <input id="addTitle" class="fin" placeholder="Titel, fx Svømning" autocomplete="off">
+    <div class="yr-lbl">Hvem</div><div id="addWho" class="fam-chips"></div>
+    <div class="frow"><label>Dato<input id="addDate" type="date" class="fin"></label><label>Til dato (valgfri)<input id="addEnd" type="date" class="fin"></label></div>
+    <label class="fcheck"><input id="addAll" type="checkbox"> Hele dagen</label>
+    <div class="frow" id="addTimes"><label>Fra<input id="addStart" type="time" class="fin"></label><label>Til<input id="addTo" type="time" class="fin"></label></div>
+    <input id="addLoc" class="fin" placeholder="Sted (valgfrit)" autocomplete="off">
+    <div id="addMsg" class="fam-msg-s"></div>
+    <div class="modal-actions"><button class="btn ghost" id="addCancel">Annuller</button><button class="btn primary" id="addSave">Gem</button></div></div></div>
+
+  <div class="modal" id="famSetup" hidden><div class="modal-card fam-card">
+    <h3>Kalendere</h3><p class="fam-sub">Vælg hvilken Google-kalender (via Home Assistant) hver person bruger.</p>
+    <div id="setBody"></div>
+    <div class="modal-actions"><button class="btn ghost" id="setCancel">Annuller</button><button class="btn primary" id="setSave">Gem</button></div></div></div>
 
   <div class="modal" id="camModal" hidden><div class="cam-big"><img id="camBig" alt=""><div class="cam-big-name" id="camBigName"></div><button class="round-btn cam-close" id="camClose" aria-label="Luk">✕</button></div></div>
 

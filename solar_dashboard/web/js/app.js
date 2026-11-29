@@ -1,6 +1,7 @@
 // Solar Dashboard – frontend (ingen build-trin, ren ES-modul)
 import { icon } from "./icons.js";
 import { carSVG } from "./car.js";
+import { initFamily } from "./family.js";
 import { wxIcon, WeatherFX } from "./wx.js";
 
 const $ = (id) => document.getElementById(id);
@@ -120,7 +121,8 @@ document.querySelector(".tiles").prepend($("wxTile"));
 $("wxTile").dataset.page = "1";
 
 // ---------- faner (tryk eller stryg til siden)
-const PAGES = 3;
+const PAGES = 4;
+let fam = null;
 let page = 1;
 function setPage(n, dir = 0) {
   n = Math.max(1, Math.min(PAGES, n));
@@ -136,6 +138,8 @@ function setPage(n, dir = 0) {
   flowSize = ""; $("devGrid")._html = null;
   // kameraer kører kun, når Hjem-fanen vises
   document.querySelectorAll("#camGrid img").forEach((img) => (n === 3 ? camStart(img) : camStop(img)));
+  if (!fam && n === 4) fam = initFamily({ toast });
+  if (fam) fam.active(n === 4);
   if (S) render();
 }
 document.querySelectorAll("#tabs .tab").forEach((t) => {
@@ -144,7 +148,7 @@ document.querySelectorAll("#tabs .tab").forEach((t) => {
 });
 {
   let x0 = 0, y0 = 0, t0 = 0, ok = false;
-  const skip = (el) => el.closest && el.closest(".modal, .yr-scroll, input, select, textarea, .car-bar, .dev-grid, .diag-card");
+  const skip = (el) => el.closest && el.closest(".modal, .yr-scroll, input, select, textarea, .car-bar, .dev-grid, .diag-card, .fam-scroll");
   document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = !skip(e.target); }, { passive: true });
   document.addEventListener("touchend", (e) => {
     if (!ok) return;
