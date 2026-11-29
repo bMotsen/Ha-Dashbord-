@@ -91,6 +91,7 @@ function tickClock() {
 function render() {
   if (!S) return;
   renderWxTile();
+  setTimeout(markCorner, 60);
   renderWeather();
   renderFlow();
   renderPrice();
@@ -124,6 +125,14 @@ $("wxTile").dataset.page = "1";
 const PAGES = 4;
 let fam = null;
 let page = 1;
+function markCorner() {
+  const vis = [...document.querySelectorAll(".tiles > *")].filter((e) => e.offsetParent !== null);
+  vis.forEach((e) => e.classList.remove("corner"));
+  if (!vis.length) return;
+  const r = (e) => e.getBoundingClientRect();
+  vis.sort((a, b) => r(a).top - r(b).top || r(a).left - r(b).left)[0].classList.add("corner");
+}
+window.addEventListener("resize", () => setTimeout(markCorner, 50));
 function setPage(n, dir = 0) {
   n = Math.max(1, Math.min(PAGES, n));
   if (n === page && document.body.dataset.page) return;
@@ -141,6 +150,7 @@ function setPage(n, dir = 0) {
   if (!fam && n === 4) fam = initFamily({ toast });
   if (fam) fam.active(n === 4);
   if (S) render();
+  setTimeout(markCorner, 80); setTimeout(markCorner, 700);
 }
 document.querySelectorAll("#tabs .tab").forEach((t) => {
   t.querySelector(".tab-ic").innerHTML = icon(t.querySelector(".tab-ic").dataset.ic);
