@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Danske elpriser (spotpris) for DK1 og DK2. Ingen reklamer.">
+  <title>Elpris</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+
+    <header class="top">
+      <h1>Elpris</h1>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Prisområde">
+          <button type="button" data-area="DK1" aria-pressed="false">DK1 · Vest</button>
+          <button type="button" data-area="DK2" aria-pressed="false">DK2 · Øst</button>
+        </div>
+        <div class="seg" role="group" aria-label="Moms">
+          <button type="button" data-vat="incl" aria-pressed="false">Inkl. moms</button>
+          <button type="button" data-vat="excl" aria-pressed="false">Ekskl. moms</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card hero" id="hero" data-level="">
+      <div class="hero-top">
+        <span class="muted" id="heroLabel">Nu</span>
+        <span class="pill" id="heroLevel"></span>
+      </div>
+      <div class="big"><span id="heroPrice">–</span><small id="unit">kr/kWh inkl. moms</small></div>
+      <div class="muted" id="heroSub">Henter priser …</div>
+    </section>
+
+    <section class="stats">
+      <div class="card stat">
+        <div class="muted">Billigst</div>
+        <div class="val"><span id="statMin">–</span><small>kr/kWh</small></div>
+        <div class="muted sm" id="statMinT"></div>
+      </div>
+      <div class="card stat">
+        <div class="muted">Gennemsnit</div>
+        <div class="val"><span id="statAvg">–</span><small>kr/kWh</small></div>
+        <div class="muted sm">for dagen</div>
+      </div>
+      <div class="card stat">
+        <div class="muted">Dyrest</div>
+        <div class="val"><span id="statMax">–</span><small>kr/kWh</small></div>
+        <div class="muted sm" id="statMaxT"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 id="chartTitle">Priser i dag</h2>
+        <div class="seg small" role="group" aria-label="Vælg dag">
+          <button type="button" data-day="today" aria-pressed="true">I dag</button>
+          <button type="button" data-day="tomorrow" aria-pressed="false" id="tomorrowBtn" disabled>I morgen</button>
+        </div>
+      </div>
+      <svg id="chart" role="img" aria-label="Elpriser som søjlediagram"></svg>
+      <div class="readout" id="readout" aria-live="polite"></div>
+      <div class="note" id="chartNote"></div>
+    </section>
+
+    <section class="card" id="cheapCard" hidden>
+      <h2>Billigste 3 timer fra nu</h2>
+      <div class="cheap" id="cheapBody"></div>
+    </section>
+
+    <footer class="foot">
+      <div class="muted sm" id="status"></div>
+      <div class="muted sm">Spotpris fra Energi Data Service (Energinet). Nettarif, elafgift og dit elselskabs tillæg kommer oveni.</div>
+    </footer>
+
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
