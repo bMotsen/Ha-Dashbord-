@@ -468,7 +468,11 @@ public class MainActivity extends Activity {
     }
 
     private String money(double kwh) {
-        return nf.format(kwh * (inclVat ? 1 + PriceMath.VAT : 1));
+        double v = kwh * (inclVat ? 1 + PriceMath.VAT : 1);
+        if (Math.abs(v) < 0.005) {
+            v = 0; // undgår "-0,00" for priser lige under nul
+        }
+        return nf.format(v);
     }
 
     private static int levelColor(PriceMath.Level lvl) {
