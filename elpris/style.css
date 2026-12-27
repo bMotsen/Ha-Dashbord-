@@ -1,0 +1,168 @@
+:root {
+  --bg: #0b1220;
+  --card: #121c2f;
+  --line: #1f2d45;
+  --text: #e8eef9;
+  --muted: #8a9bb8;
+  --blue: #60a5fa;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --red: #ef4444;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.seg {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+}
+.seg button {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #06101f;
+  font-weight: 600;
+}
+.seg.small button { padding: 4px 10px; font-size: .85rem; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.muted { color: var(--muted); }
+.sm { font-size: .85rem; }
+
+/* Nu */
+.hero { display: grid; gap: 6px; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pill {
+  font-size: .8rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--muted);
+}
+.big {
+  font-size: 3.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.big small {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.hero[data-level="low"] .big,
+.hero[data-level="low"] .pill { color: var(--green); }
+.hero[data-level="low"] .pill { background: rgba(34, 197, 94, .15); }
+.hero[data-level="mid"] .big,
+.hero[data-level="mid"] .pill { color: var(--amber); }
+.hero[data-level="mid"] .pill { background: rgba(245, 158, 11, .15); }
+.hero[data-level="high"] .big,
+.hero[data-level="high"] .pill { color: var(--red); }
+.hero[data-level="high"] .pill { background: rgba(239, 68, 68, .15); }
+
+/* Statistik */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat { padding: 12px 14px; }
+.stat .val {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+.stat .val small { font-size: .8rem; font-weight: 500; color: var(--muted); }
+.stat .sm { margin-top: 2px; }
+
+/* Diagram */
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+#chart {
+  display: block;
+  width: 100%;
+  height: 260px;
+  touch-action: pan-y;
+  user-select: none;
+}
+.grid { stroke: var(--line); stroke-width: 1; }
+.axis { stroke: var(--muted); stroke-width: 1; }
+.tick { fill: var(--muted); font-size: 12px; font-family: inherit; }
+.bar { opacity: .9; }
+.bar.now { opacity: 1; stroke: #fff; stroke-width: 1.5; }
+
+.readout {
+  min-height: 1.4em;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  font-size: .95rem;
+}
+.note { color: var(--muted); font-size: .85rem; margin-top: 4px; min-height: 1em; }
+
+.cheap { font-size: 1.2rem; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+.foot { display: grid; gap: 4px; padding: 4px 2px 24px; }
+
+@media (max-width: 520px) {
+  .wrap { padding: 12px; }
+  .big { font-size: 2.8rem; }
+  .stats { gap: 8px; }
+  .stat { padding: 10px; }
+  .stat .val { font-size: 1.2rem; }
+  #chart { height: 220px; }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Elpris" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/elpris_bg</item>
+        <item name="android:navigationBarColor">@color/elpris_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/elpris_bg</item>
+    </style>
+</resources>
