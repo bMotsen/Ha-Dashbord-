@@ -50,3 +50,7 @@ Fanen viser uge og en måned i vægkalender-stil (kolonner pr. person, helligdag
 4. Tryk **+** for at tilføje en begivenhed. Tryk på en dag for detaljer og for at slette.
 
 Home Assistant henter ændringer fra Google ca. hvert 15. minut, så noget oprettet på telefonen kan tage et kvarter om at dukke op her. Det du opretter i dashboardet, ligger straks i Google Kalender.
+
+## Ladehistorik (fanen "Bil")
+
+Under "I dag" ligger en graf over opladningerne: kWh og kroner pr. uge (8 uger) eller pr. måned (6 måneder), plus de seneste opladninger med tidspunkt, varighed, kWh og pris. Tallene kommer fra Tuya-laderens tæller og elprisen i det øjeblik, der lades, så grafen fyldes først, efterhånden som du lader. Indtil da vises demo-tal (mærket "Demo").

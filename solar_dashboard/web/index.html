@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=1.22.1">
+  <link rel="stylesheet" href="css/style.css?v=1.23.0">
 </head>
 <body>
   <img class="wallpaper" src="img/wallpaper.svg" alt="" aria-hidden="true">
@@ -85,6 +85,14 @@
         <div id="carBody"></div>
       </section>
 
+      <section data-page="2" class="tile t-chg" id="tChg">
+        <div class="tile-head">
+          <h2>Ladehistorik</h2>
+          <div class="head-right"><div class="seg" id="chgSeg"><button data-m="week" class="on">Uge</button><button data-m="month">Måned</button></div><span class="tag" id="chgTag"></span></div>
+        </div>
+        <div id="chgBody"></div>
+      </section>
+
       <section data-page="4" class="tile t-fam" id="tFam"><div id="famRoot"></div></section>
 
       <section data-page="3" class="tile t-dev" id="tDev">
@@ -150,6 +158,6 @@
   </div>
   <div class="toast" id="toast" hidden></div>
 
-  <script type="module" src="js/app.js?v=1.22.1"></script>
+  <script type="module" src="js/app.js?v=1.23.0"></script>
 </body>
 </html>

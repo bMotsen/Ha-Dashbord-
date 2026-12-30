@@ -60,7 +60,7 @@ async function poll() {
     lastOk = Date.now();
     fetchError = null;
     render();
-  } catch (e) {
+  } catch (e) { console.error("render", e);
     fetchError = String(e.message || e);
     renderDock();
   } finally {
@@ -90,16 +90,10 @@ function tickClock() {
 // ---------------------------------------------------------------- render
 function render() {
   if (!S) return;
-  renderWxTile();
-  setTimeout(markCorner, 60);
-  renderWeather();
-  renderFlow();
-  renderPrice();
-  renderToday();
-  renderCameras();
-  renderCar();
-  renderDevices();
-  renderDock();
+  // hvert trin for sig, så en fejl (fx skjult flise) ikke blokerer resten
+  for (const fn of [renderWxTile, () => setTimeout(markCorner, 60), renderWeather, renderFlow, renderPrice, renderToday, renderCameras, renderCar, renderChgHist, renderDevices, renderDock]) {
+    try { fn(); } catch (e) { console.error("render", fn.name, e); }
+  }
 }
 
 function derived() {
@@ -267,6 +261,7 @@ function renderFlow() {
   msg.hidden = !(so.ok === false && so.error);
   if (!msg.hidden) msg.textContent = so.error;
   const g = so.grid_w, b = so.battery_w;
+  if (!$("v-sol")) return; // flisen er skjult (anden fane) og endnu ikke bygget
   $("v-sol").textContent = `${kW(so.pv_w)} kW`;
   $("v-net").textContent = `${kW(g)} kW`;
   $("l-net").textContent = g == null ? "Net" : g < -30 ? "Salg til net" : g > 30 ? "Køb fra net" : "Net";
@@ -943,3 +938,38 @@ setInterval(tickClock, 1000);
   setPage(start, 1);
 }
 poll();
+
+
+// ---- Ladehistorik: uge-/månedsgraf og seneste opladninger (som i Smart EQ-kortene, men til ID.3)
+let chgMode = "week";
+$("chgSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  chgMode = b.dataset.m;
+  document.querySelectorAll("#chgSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  if (S) renderChgHist();
+});
+function demoChg() {
+  const wk = [38, 52, 44, 61, 35, 48, 57, 42], mo = [190, 220, 205, 240, 198, 215];
+  const now = new Date(); const iso = (d) => d.toISOString().slice(0, 16);
+  return {
+    weeks: wk.map((k, i) => ({ label: ((now.getTime() / 6048e5 | 0) % 52) - 7 + i, kwh: k, dkk: Math.round(k * 1.9) })),
+    months: mo.map((k, i) => ({ label: ((now.getMonth() - 5 + i + 12) % 12) + 1, kwh: k, dkk: Math.round(k * 1.9) })),
+    recent: [[1, 14.2], [3, 9.8], [5, 21.4], [8, 12.1]].map(([d, k]) => ({ start: iso(new Date(now - d * 864e5)), end: iso(new Date(now - d * 864e5 + 3.2e6)), kwh: k, dkk: Math.round(k * 1.9) })),
+  };
+}
+function renderChgHist() {
+  const real = S.charger_stats && S.charger_stats.weeks;
+  const cs = real ? S.charger_stats : demoChg();
+  const tag = $("chgTag"); tag.className = "tag " + (real ? "green" : ""); tag.textContent = real ? "Live" : "Demo";
+  const list = chgMode === "week" ? cs.weeks : cs.months;
+  const max = Math.max(1, ...list.map((x) => x.kwh));
+  const lbl = (x) => (chgMode === "week" ? `U${x.label}` : MONTHS[(x.label - 1 + 12) % 12].slice(0, 3));
+  const bars = list.map((x, i) => `<div class="chg-col ${i === list.length - 1 ? "now" : ""}"><span class="chg-v">${num(x.kwh, 0)}</span><div class="chg-bar"><i style="height:${Math.max(3, (x.kwh / max) * 100)}%"></i></div><span class="chg-k">${num(x.dkk, 0)} kr</span><span class="chg-l">${lbl(x)}</span></div>`).join("");
+  const dur = (a, b) => { const m = Math.round((new Date(b) - new Date(a)) / 6e4); return m >= 60 ? `${Math.floor(m / 60)} t ${pad(m % 60)} m` : `${m} min`; };
+  const rec = (cs.recent || []).map((r) => { const d = new Date(r.start); return `<div class="chg-row"><span>${d.getDate()}. ${MONTHS[d.getMonth()].slice(0, 3)} ${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${dur(r.start, r.end)}</span><b>${num(r.kwh, 1)} kWh</b><span>${num(r.dkk, 0)} kr</span></div>`; }).join("");
+  const tot = list.reduce((a, x) => ({ k: a.k + x.kwh, d: a.d + x.dkk }), { k: 0, d: 0 });
+  const per = tot.k > 0 ? tot.d / tot.k : null;
+  setHTML($("chgBody"), `<div class="chg-sum"><b>${num(tot.k, 0)} kWh</b><span>${num(tot.d, 0)} kr${per != null ? ` · ${num(per, 2)} kr/kWh` : ""}</span></div>
+    <div class="chg-bars">${bars}</div>
+    <div class="chg-list">${rec || `<div class="chg-none">Ingen opladninger registreret endnu</div>`}</div>`);
+}
