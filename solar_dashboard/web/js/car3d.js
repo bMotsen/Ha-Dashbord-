@@ -77,6 +77,20 @@ export async function open3D(host) {
         photoGlow = tx.rgb * ph * 0.55;
         float glass = smoothstep(0.15, 0.4, vON.y) * (step(-1.22, vOP.x) * step(vOP.x, -0.12) + step(1.42, vOP.x) * step(vOP.x, 2.0)) * step(0.55, vOP.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.02, 0.025), glass * (1.0 - side));
+        float rr = smoothstep(0.45, 0.8, vON.x) * step(1.75, vOP.x);
+        float ff = smoothstep(0.45, 0.8, -vON.x) * step(vOP.x, -1.75);
+        float rz = abs(vOP.z);
+        // bagende: rude, lysbånd, kofanger
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.015, 0.02, 0.025), rr * smoothstep(1.2, 1.28, vOP.y));
+        float tl = rr * smoothstep(1.02, 1.05, vOP.y) * (1.0 - smoothstep(1.16, 1.2, vOP.y)) * (1.0 - smoothstep(0.62, 0.74, rz));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.02, 0.02), tl); photoGlow += vec3(1.1, 0.05, 0.05) * tl;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.17, 0.18), rr * (1.0 - smoothstep(0.78, 0.9, vOP.y)));
+        // forenden: lygter, grill, kofanger
+        float hl = ff * smoothstep(0.84, 0.88, vOP.y) * (1.0 - smoothstep(0.98, 1.02, vOP.y)) * smoothstep(0.1, 0.2, rz) * (1.0 - smoothstep(0.7, 0.8, rz));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.98, 1.0), hl); photoGlow += vec3(0.9, 0.95, 1.0) * hl;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.07, 0.08), ff * (1.0 - smoothstep(0.55, 0.7, vOP.y)));
+        float lg = ff * (1.0 - smoothstep(0.0, 0.06, length(vec2(vOP.z, vOP.y - 0.86))));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.3, 0.6), lg);
       `);
     };
     return m;
