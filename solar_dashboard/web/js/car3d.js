@@ -1,4 +1,4 @@
-// 3D-ID.3 ud fra bilens eget billede (img/id3.png): silhuetten er trukket ud som et legeme, og fotoet ligger på begge sider.
+// 3D-ID.3 bygget som en 3D-form ud fra omridset af bilens eget billede (img/id3.png); billedet ligger på siderne.
 // Kan drejes med fingeren/musen. Hentes først, når man trykker på 3D-knappen.
 let T = null, state = null, OUT = null;
 
@@ -15,7 +15,7 @@ function taper(geo, k = 0.16, top = 0.14, hh = 1) {
 export async function open3D(host) {
   T ||= await import("./vendor/three.module.min.js");
   const { RoomEnvironment } = await import("./vendor/RoomEnvironment.js");
-  OUT ||= await (await fetch("js/id3_outline.json")).json();
+  OUT = { w: 900, h: 387 }; // billedets størrelse
   const THREE = T;
   const W = () => host.clientWidth, H = () => host.clientHeight;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -32,18 +32,64 @@ export async function open3D(host) {
   const tex = await new THREE.TextureLoader().loadAsync("img/id3.png");
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const L = 4.3, s = L / OUT.w, Hh = OUT.h * s;
-  const shape = new THREE.Shape();
-  OUT.pts.forEach(([px, py], i) => { const x = (px - OUT.w / 2) * s, y = (OUT.h - py) * s; i ? shape.lineTo(x, y) : shape.moveTo(x, y); });
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.45, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.03, bevelSegments: 4, curveSegments: 6 });
-  geo.translate(0, 0, -0.725);
-  // billedet projiceres fra siden: uv fra x/y (før formen smalnes af)
-  const pos = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / s / OUT.w + 0.5, pos.getY(i) / s / OUT.h);
-  taper(geo, 0.16, 0.14, Hh);
-  const photo = new THREE.MeshBasicMaterial({ map: tex });
-  const paint = new THREE.MeshPhysicalMaterial({ color: 0x9fa3a5, metalness: 0.7, roughness: 0.3, clearcoat: 1 });
+  const wx = (px) => (px - OUT.w / 2) * s, wy = (py) => (OUT.h - py) * s;
+  // højde pr. søjle i billedet (oversiden af silhuetten) → karosseriets tagprofil
+  const cv = document.createElement("canvas"); cv.width = OUT.w; cv.height = OUT.h;
+  const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(tex.image, 0, 0);
+  const px = cx.getImageData(0, 0, OUT.w, OUT.h).data;
+  const topPx = new Array(OUT.w).fill(null), botPx = new Array(OUT.w).fill(null);
+  for (let c = 0; c < OUT.w; c++) {
+    for (let r = 0; r < OUT.h; r++) if (px[(r * OUT.w + c) * 4 + 3] > 128) { topPx[c] = r; break; }
+    for (let r = OUT.h - 1; r >= 0; r--) if (px[(r * OUT.w + c) * 4 + 3] > 128) { botPx[c] = r; break; }
+  }
+  const c0 = topPx.findIndex((v) => v != null), c1 = OUT.w - 1 - [...topPx].reverse().findIndex((v) => v != null);
+  const N = 110, M = 44, pos = [], idx = [];
+  const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let i = 0; i <= N; i++) {
+    const col = Math.round(c0 + (c1 - c0) * (i / N)), cc = Math.min(c1 - 2, Math.max(c0 + 2, col));
+    const sm = (arr) => { let t = 0, n = 0; for (let d = -3; d <= 3; d++) { const v = arr[Math.min(c1, Math.max(c0, cc + d))]; if (v != null) { t += v; n++; } } return t / n; };
+    const x = wx(cc), yt = wy(sm(topPx) + 5), yb = Math.max(0.17, wy(sm(botPx) - 6));
+    const u = (cc - c0) / (c1 - c0); // 0 = næse, 1 = hæk
+    const endF = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, 1 - u / 0.13), 2))) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (u - 0.9) / 0.1), 3)));
+    const Wd = 0.9 * (0.35 + 0.65 * endF);
+    for (let j = 0; j < M; j++) {
+      const th = (j / M) * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th), n = Math.sin(th) < 0 ? 12 : 5;
+      const zz = Math.sign(c) * Math.pow(Math.abs(c), 2 / n), yy = Math.sign(sn) * Math.pow(Math.abs(sn), 2 / n);
+      const g = 1 - 0.34 * Math.pow(Math.max(0, (yy + 0.1) / 1.1), 2) * (1 + 0.6 * (1 - ss(0, 0.35, (yt - yb))));
+      pos.push(x, (yt + yb) / 2 + ((yt - yb) / 2) * yy, Wd * zz * g * (0.12 + 0.88 * endF));
+    }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+    const a = i * M + j, b2 = i * M + ((j + 1) % M), c2 = (i + 1) * M + j, d = (i + 1) * M + ((j + 1) % M);
+    idx.push(a, c2, b2, b2, c2, d);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const mkMat = (base, tint = 1) => {
+    const m = new THREE.MeshPhysicalMaterial({ color: base, metalness: 0.12, roughness: 0.5, clearcoat: 0.6, clearcoatRoughness: 0.2 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.photoMap = { value: tex }; sh.uniforms.dims = { value: new THREE.Vector2(L, Hh) };
+      sh.vertexShader = "varying vec3 vOP; varying vec3 vON;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vOP = position; vON = normal;");
+      sh.fragmentShader = "uniform sampler2D photoMap; uniform vec2 dims; varying vec3 vOP; varying vec3 vON; vec3 photoGlow;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += photoGlow;").replace("#include <map_fragment>", `
+        vec4 tx = texture2D(photoMap, vec2(vOP.x / dims.x + 0.5, vOP.y / dims.y));
+        float side = smoothstep(0.18, 0.5, abs(vON.z));
+        float ph = side * tx.a * ${tint.toFixed(2)};
+        diffuseColor.rgb = mix(diffuseColor.rgb, tx.rgb, ph);
+        photoGlow = tx.rgb * ph * 0.55;
+        float glass = smoothstep(0.15, 0.4, vON.y) * (step(-1.22, vOP.x) * step(vOP.x, -0.12) + step(1.42, vOP.x) * step(vOP.x, 2.0)) * step(0.55, vOP.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.02, 0.025), glass * (1.0 - side));
+      `);
+    };
+    return m;
+  };
   const car = new THREE.Group(); scene.add(car);
-  const m = new THREE.Mesh(geo, [photo, paint]); m.castShadow = true; car.add(m);
+  const bodyMat = mkMat(0xa9acae);
+  const m = new THREE.Mesh(geo, bodyMat); m.castShadow = true; car.add(m);
+  // hjul: cylindre i billedets hjulplacering; fladerne får billedets fælge
+  const wheelMat = mkMat(0x0d0e0f);
+  for (const [cx0, cy0, rad] of [[130, 285, 104], [745, 285, 104]]) for (const sz of [-1, 1]) {
+    const g = new THREE.CylinderGeometry(rad * s, rad * s, 0.24, 48); g.rotateX(Math.PI / 2); g.translate(wx(cx0), wy(cy0), sz * 0.5);
+    const wm = new THREE.Mesh(g, wheelMat); wm.castShadow = true; car.add(wm);
+  }
   const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.ShadowMaterial({ opacity: 0.35 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   let yaw = -0.55, pitch = 0.1, vel = 0, drag = false, lx = 0, ly = 0, idle = 0, run = true;
@@ -66,7 +112,8 @@ export async function open3D(host) {
     place(); renderer.render(scene, cam); requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  state = { dispose() { run = false; ro.disconnect(); renderer.dispose(); renderer.domElement.remove(); } };
+  state = { setYaw(v) { yaw = v; idle = -999; }, dispose() { run = false; ro.disconnect(); renderer.dispose(); renderer.domElement.remove(); } };
   return state;
 }
+export function setYaw(v) { state?.setYaw(v); }
 export function close3D() { state?.dispose(); state = null; }
