@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=1.23.0">
+  <link rel="stylesheet" href="css/style.css?v=1.24.0">
 </head>
 <body>
   <img class="wallpaper" src="img/wallpaper.svg" alt="" aria-hidden="true">
@@ -79,6 +79,7 @@
           <h2 id="carTitle">ID.3</h2>
           <div class="head-right">
             <span class="tag" id="carTag"></span>
+            <button class="round-btn r3d" id="car3dBtn" aria-label="3D-visning">3D</button>
             <button class="round-btn" id="chargerBtn" hidden aria-label="Start/stop lader"></button>
           </div>
         </div>
@@ -141,6 +142,8 @@
     <div id="setBody"></div>
     <div class="modal-actions"><button class="btn ghost" id="setCancel">Annuller</button><button class="btn primary" id="setSave">Gem</button></div></div></div>
 
+  <div class="modal" id="car3dModal" hidden><div class="car3d-card"><div class="car3d-host" id="car3dHost"></div><div class="car3d-hint">Træk for at dreje · ID.3</div><button class="round-btn cam-close" id="car3dClose" aria-label="Luk">✕</button></div></div>
+
   <div class="modal" id="camModal" hidden><div class="cam-big"><img id="camBig" alt=""><div class="cam-big-name" id="camBigName"></div><button class="round-btn cam-close" id="camClose" aria-label="Luk">✕</button></div></div>
 
   <div class="modal" id="wxModal" hidden><div class="modal-card wx-card" id="wxCard"></div></div>
@@ -158,6 +161,6 @@
   </div>
   <div class="toast" id="toast" hidden></div>
 
-  <script type="module" src="js/app.js?v=1.23.0"></script>
+  <script type="module" src="js/app.js?v=1.24.0"></script>
 </body>
 </html>

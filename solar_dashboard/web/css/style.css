@@ -1114,3 +1114,10 @@ body[data-page="4"] .tiles > :not([data-page="4"]) { display: none !important; }
 .chg-row span { color: var(--text-2); } .chg-row b { font-weight: 700; } .chg-row > :last-child { text-align: right; }
 .chg-none { color: var(--text-2); font-size: .78rem; }
 @media (max-width: 760px), (max-height: 520px) { .t-chg { min-height: 17rem; } }
+
+/* ===================== 3D-BIL ===================== */
+.r3d { font: 700 .72rem "Outfit", sans-serif; letter-spacing: .04em; }
+.car3d-card { position: relative; width: min(60rem, 94vw); height: min(34rem, 80vh); border-radius: 1.6rem; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(143,184,174,.28), rgba(10,20,18,.92)); border: 1px solid rgba(255,255,255,.18); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.car3d-host { position: absolute; inset: 0; } .car3d-host canvas { display: block; width: 100%; height: 100%; }
+.car3d-hint { position: absolute; left: 0; right: 0; bottom: .9rem; text-align: center; font-size: .8rem; color: var(--text-2); pointer-events: none; }

@@ -301,7 +301,7 @@ function batteryStrip() {
       <circle cx="26" cy="26" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/>
       <circle cx="26" cy="26" r="${R}" fill="none" stroke="url(#bg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * pct) / 100} ${C}" transform="rotate(-90 26 26)" style="filter:drop-shadow(0 0 4px ${col[1]}99)"/></svg>
     <div class="batt-soc">${num(soc, 0)}<small>%</small></div>
-    <div class="batt-txt"><b>Batteri</b><span>${detail}</span>${eta ? `<em>${eta}</em>` : ""}</div>
+    <div class="batt-txt"><b>Hjemmebatteri</b><span>${detail}</span>${eta ? `<em>${eta}</em>` : ""}</div>
   </div>`;
 }
 
@@ -973,3 +973,14 @@ function renderChgHist() {
     <div class="chg-bars">${bars}</div>
     <div class="chg-list">${rec || `<div class="chg-none">Ingen opladninger registreret endnu</div>`}</div>`);
 }
+
+// ---- 3D-bil
+let c3 = null;
+$("car3dBtn").addEventListener("click", async () => {
+  $("car3dModal").hidden = false;
+  try { const m = await import("./car3d.js"); m.close3D(); c3 = m; await m.open3D($("car3dHost")); }
+  catch (e) { toast("3D kunne ikke startes: " + (e.message || e)); $("car3dModal").hidden = true; }
+});
+const close3 = () => { $("car3dModal").hidden = true; c3?.close3D(); };
+$("car3dClose").addEventListener("click", close3);
+$("car3dModal").addEventListener("click", (e) => { if (e.target.id === "car3dModal") close3(); });
