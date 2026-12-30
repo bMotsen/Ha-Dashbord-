@@ -973,14 +973,3 @@ function renderChgHist() {
     <div class="chg-bars">${bars}</div>
     <div class="chg-list">${rec || `<div class="chg-none">Ingen opladninger registreret endnu</div>`}</div>`);
 }
-
-// ---- 3D-bil
-let c3 = null;
-$("car3dBtn").addEventListener("click", async () => {
-  $("car3dModal").hidden = false;
-  try { const m = await import("./car3d.js"); m.close3D(); c3 = m; await m.open3D($("car3dHost")); }
-  catch (e) { toast("3D kunne ikke startes: " + (e.message || e)); $("car3dModal").hidden = true; }
-});
-const close3 = () => { $("car3dModal").hidden = true; c3?.close3D(); };
-$("car3dClose").addEventListener("click", close3);
-$("car3dModal").addEventListener("click", (e) => { if (e.target.id === "car3dModal") close3(); });

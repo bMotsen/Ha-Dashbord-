@@ -53,11 +53,7 @@ Home Assistant henter ændringer fra Google ca. hvert 15. minut, så noget opret
 
 ## Ladehistorik (fanen "Bil")
 
-Under "I dag" ligger en graf over opladningerne: kWh og kroner pr. uge (8 uger) eller pr. måned (6 måneder), plus de seneste opladninger med tidspunkt, varighed, kWh og pris. Tallene kommer fra Tuya-laderens tæller og elprisen i det øjeblik, der lades, så grafen fyldes først, efterhånden som du lader. Indtil da vises demo-tal (mærket "Demo").
-
-## 3D-bil (fanen "Bil")
-
-Tryk på **3D** øverst på bil-fliden. Bilen kan drejes med fingeren eller musen og drejer selv, når du slipper den. Karosseriet bygges som en 3D-form ud fra omridset af dit eget ID.3-billede (`img/id3.png`), og billedet lægges på siderne, så bilen får din tegnestil. For, bag og tag er tegnet i 3D og ikke fotos. Skifter du billedet, bruger 3D-bilen det nye. Bruger three.js (MIT) og ingen internetforbindelse.
+Ved siden af bilen (på mobil: under den) ligger en graf over opladningerne: kWh og kroner pr. uge (8 uger) eller pr. måned (6 måneder), plus de seneste opladninger med tidspunkt, varighed, kWh og pris. Tallene kommer fra Tuya-laderens tæller og elprisen i det øjeblik, der lades, så grafen fyldes først, efterhånden som du lader. Indtil da vises demo-tal (mærket "Demo").
 
 ## Fanen "Energi"
 
