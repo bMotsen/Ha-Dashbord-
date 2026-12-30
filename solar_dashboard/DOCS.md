@@ -57,4 +57,4 @@ Under "I dag" ligger en graf over opladningerne: kWh og kroner pr. uge (8 uger) 
 
 ## 3D-bil (fanen "Bil")
 
-Tryk på **3D** øverst på bil-fliden. Bilen kan drejes med fingeren eller musen og drejer selv, når du slipper den. Det er en stiliseret ID.3 tegnet i three.js (MIT-licens), ikke en nøjagtig model. Den bruger ingen internetforbindelse.
+Tryk på **3D** øverst på bil-fliden. Bilen kan drejes med fingeren eller musen og drejer selv, når du slipper den. Bilen er trukket ud af dit eget ID.3-billede (img/id3.png), så den ser ud som på billedet fra siden; for og bag er en tilnærmelse. Skift billedet, og 3D-bilen skal have ny omrids-fil (js/id3_outline.json). Bruger three.js (MIT) og ingen internetforbindelse.
